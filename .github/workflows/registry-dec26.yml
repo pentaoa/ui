@@ -1,0 +1,22 @@
+name: Registry GitHub tests
+on:
+  push:
+    branches: [check/github-registry-dec26]
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: pnpm install --filter . --filter @shadcn/registry --filter ./packages/tests --frozen-lockfile --ignore-scripts
+      - run: pnpm --filter @shadcn/registry exec vitest run src/registry/github
+      - run: pnpm --filter @shadcn/registry typecheck
+      - run: pnpm exec prettier --check packages/registry/src/registry/github-cli{,.test}.ts
