@@ -1,0 +1,23 @@
+name: Check search and registry API
+on:
+  push:
+    branches: [check/search-registry-suffix]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: f511486c54b14cc6662b62b1baa7c289f790ae42
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+      - run: pnpm --filter=shadcn... --filter=@shadcn/registry... --filter=ui install --frozen-lockfile
+      - run: pnpm --filter=@shadcn/registry build
+      - run: pnpm --filter=shadcn build
+      - run: pnpm --filter=@shadcn/registry exec vitest run src/registry/search.test.ts src/registry/api.test.ts src/registry/namespaces.test.ts src/registry/address.test.ts
+      - run: pnpm --filter=shadcn exec vitest run src/commands/search.test.ts
